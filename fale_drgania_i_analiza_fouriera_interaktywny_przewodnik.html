@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fale, Drgania i Analiza Fouriera — Interaktywny Przewodnik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-cyan-500/20 selection:text-cyan-900">
+
+    <!-- Górny pasek postępu czytania -->
+    <div class="fixed top-0 left-0 right-0 h-1 bg-slate-900/40 z-50 pointer-events-none">
+        <div id="reading-progress" class="h-full w-0 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 transition-[width] duration-75"></div>
+    </div>
+
+    <!-- Przyklejona nawigacja ze Scroll-Spy i menu mobilnym -->
+    <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo i nazwa serwisu -->
+                <a href="#wstep" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4.5 5-2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold tracking-tight text-base sm:text-lg text-white">Fizyka<span class="text-cyan-400">Fal</span></span>
+                        <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Interaktywny Przewodnik</span>
+                    </div>
+                </a>
+
+                <!-- Nawigacja desktopowa -->
+                <nav aria-label="Główna nawigacja" class="hidden md:flex items-center gap-1">
+                    <a href="#wstep" data-nav="wstep" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">Wstęp</a>
+                    <a href="#lab1" data-nav="lab1" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">1. Oscylator</a>
+                    <a href="#lab2" data-nav="lab2" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">2. Dudnienia</a>
+                    <a href="#lab3" data-nav="lab3" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">3. Szereg Fouriera</a>
+                    <a href="#quiz" data-nav="quiz" class="nav-link ml-1 px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition-colors">Quiz wiedzy</a>
+                </nav>
+
+                <!-- Przycisk hamburgera na telefonie -->
+                <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otwórz menu nawigacji" class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    <svg id="icon-menu-open" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="icon-menu-close" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Rozwijane menu mobilne -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-950/95 px-4 pt-2 pb-4 space-y-1.5">
+            <a href="#wstep" data-nav="wstep" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 transition-colors">Wstęp i równania</a>
+            <a href="#lab1" data-nav="lab1" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 transition-colors">Laboratorium 1: Oscylator harmoniczny</a>
+            <a href="#lab2" data-nav="lab2" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 transition-colors">Laboratorium 2: Superpozycja i dudnienia</a>
+            <a href="#lab3" data-nav="lab3" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-slate-800 transition-colors">Laboratorium 3: Synteza Fouriera</a>
+            <a href="#quiz" data-nav="quiz" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Quiz sprawdzający wiedzę</a>
+        </div>
+    </header>
+
+    <!-- Ciemna sekcja powitalna (Hero) z animowanym tłem falowym -->
+    <section id="wstep" class="relative bg-slate-950 text-white overflow-hidden border-b border-slate-800">
+        <!-- Animowany canvas w tle banera -->
+        <canvas id="heroCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+        <!-- Subtelna poświata radialna -->
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/30 via-slate-950/60 to-slate-950 pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <!-- Lewa kolumna: opis i przyciski CTA -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Fizyka drgań • Interferencja • Analiza harmoniczna
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                        Fale, Drgania i <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400">Analiza Fouriera</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                        Od prostego ruchu masy na sprężynie, przez zjawisko akustycznych dudnień, aż po twierdzenie Josepha Fouriera mówiące, że każdy okresowy sygnał można zbudować z czystych sinusoid. Eksperymentuj na żywo z parametrami fizycznymi i obserwuj ich wpływ na wykresy oraz wektory.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+                        <a href="#lab1" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-400 hover:from-cyan-300 hover:to-blue-300 shadow-lg shadow-cyan-500/25 transition-all">
+                            <span>Rozpocznij eksperymenty</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </a>
+                        <a href="#quiz" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-white bg-slate-800/80 hover:bg-slate-800 border border-slate-700 transition-all">
+                            <span>Przejdź do quizu (4 pytania)</span>
+                        </a>
+                    </div>
+
+                    <!-- Szybkie karty nawigacyjne do laboratoriów -->
+                    <div class="grid grid-cols-3 gap-3 pt-4 max-w-xl">
+                        <a href="#lab1" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-colors">
+                            <div class="text-xs text-cyan-400 font-semibold">Moduł 01</div>
+                            <div class="text-sm font-medium text-slate-200 mt-0.5">Oscylator</div>
+                        </a>
+                        <a href="#lab2" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-colors">
+                            <div class="text-xs text-emerald-400 font-semibold">Moduł 02</div>
+                            <div class="text-sm font-medium text-slate-200 mt-0.5">Dudnienia</div>
+                        </a>
+                        <a href="#lab3" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-colors">
+                            <div class="text-xs text-indigo-400 font-semibold">Moduł 03</div>
+                            <div class="text-sm font-medium text-slate-200 mt-0.5">Epicykle</div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Prawa kolumna: Karta kluczowych równań -->
+                <div class="lg:col-span-5">
+                    <div class="rounded-2xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 p-6 sm:p-7 shadow-2xl">
+                        <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
+                            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                                Kluczowe równania przewodnika
+                            </h2>
+                            <span class="text-xs font-mono text-slate-400">SI • rad/s</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800/90">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-1">1. Drgania harmoniczne tłumione</div>
+                                <div class="font-mono text-sm sm:text-base text-slate-100 overflow-x-auto">
+                                    x(t) = A₀ · e<sup>−γt</sup> · cos(ωt + φ₀)
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1.5">Gdzie γ = b / (2m) opisuje szybkość zaniku amplitudy wskutek oporów ruchu.</p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800/90">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">2. Superpozycja fal i dudnienia</div>
+                                <div class="font-mono text-sm sm:text-base text-slate-100 overflow-x-auto">
+                                    y = 2A · cos(π|f₁ − f₂|t) · sin(2πf̄t)
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1.5">Wolnozmienna obwiednia moduluje falę nośną z częstotliwością dudnień f<sub>dud</sub> = |f₁ − f₂|.</p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800/90">
+                                <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1">3. Synteza szeregu Fouriera</div>
+                                <div class="font-mono text-sm sm:text-base text-slate-100 overflow-x-auto">
+                                    f(t) = a₀/2 + ∑ [aₙ cos(nω₀t) + bₙ sin(nω₀t)]
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1.5">Każdy wyraz sumy odpowiada obracającemu się wektorowi (epicyklowi) o częstości nω₀.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-20 sm:space-y-28">
+
+        <!-- ===================================================================== -->
+        <!-- LABORATORIUM 1: TŁUMIONY OSCYLATOR HARMONICZNY                         -->
+        <!-- ===================================================================== -->
+        <section id="lab1" data-reveal class="scroll-mt-24 transition-all duration-700 ease-out">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full mb-2">Laboratorium 1</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tłumiony oscylator harmoniczny na sprężynie</h2>
+                </div>
+                <p class="text-sm text-slate-600 max-w-xl">
+                    Obserwuj przemiany energii kinetycznej i potencjalnej oraz wektory prędkości i siły sprężystości w czasie rzeczywistym.
+                </p>
+            </div>
+
+            <!-- Wprowadzenie teoretyczne -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+                    <h3 class="font-bold text-slate-900 text-sm mb-1.5">Prawo Hooke’a i tłumienie</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Siła sprężystości <span class="font-mono font-semibold text-rose-600">F<sub>s</sub> = −kx</span> zawsze kieruje ciało ku położeniu równowagi <span class="font-mono">x = 0</span>. Siła oporu <span class="font-mono">F<sub>t</sub> = −bv</span> rozprasza energię mechaniczną.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+                    <h3 class="font-bold text-slate-900 text-sm mb-1.5">Wektory prędkości i siły</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        W punktach maksymalnego wychylenia prędkość <span class="font-mono font-semibold text-emerald-600">v = 0</span>, a siła <span class="font-mono font-semibold text-rose-600">F</span> jest największa. W punkcie równowagi prędkość osiąga maksimum.
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
+                    <h3 class="font-bold text-slate-900 text-sm mb-1.5">Bilans energetyczny</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Gdy tłumienie <span class="font-mono">b = 0</span>, suma energii kinetycznej <span class="font-mono">E<sub>k</sub> = ½mv²</span> oraz potencjalnej <span class="font-mono">E<sub>p</sub> = ½kx²</span> pozostaje stała w czasie.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Główny panel interaktywny Lab 1 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Panel sterowania -->
+                    <div class="lg:col-span-4 p-5 sm:p-6 bg-slate-50/80 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="osc-mass" class="text-slate-700">Masa ciężarka <span class="font-mono">m</span></label>
+                                    <output id="osc-mass-val" class="font-mono text-blue-600">1.5 kg</output>
+                                </div>
+                                <input id="osc-mass" type="range" min="0.5" max="5.0" step="0.1" value="1.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="osc-k" class="text-slate-700">Stała sprężystości <span class="font-mono">k</span></label>
+                                    <output id="osc-k-val" class="font-mono text-blue-600">25 N/m</output>
+                                </div>
+                                <input id="osc-k" type="range" min="5" max="80" step="1" value="25" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="osc-b" class="text-slate-700">Tłumienie ośrodka <span class="font-mono">b</span></label>
+                                    <output id="osc-b-val" class="font-mono text-blue-600">0.20 kg/s</output>
+                                </div>
+                                <input id="osc-b" type="range" min="0.00" max="2.50" step="0.05" value="0.20" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="osc-x0" class="text-slate-700">Wychylenie początkowe <span class="font-mono">x₀</span></label>
+                                    <output id="osc-x0-val" class="font-mono text-blue-600">80 cm</output>
+                                </div>
+                                <input id="osc-x0" type="range" min="20" max="100" step="5" value="80" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+
+                            <!-- Przełączniki wektorów -->
+                            <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Widoczność wektorów</div>
+                                <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                                    <input id="osc-show-v" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                                    Wektor prędkości chwilowej <span class="font-mono font-bold">v</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                                    <input id="osc-show-f" type="checkbox" checked class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500">
+                                    <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                                    Wektor siły wypadkowej <span class="font-mono font-bold">F</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Przyciski sterujące -->
+                        <div class="space-y-2.5 pt-2">
+                            <div class="grid grid-cols-3 gap-2">
+                                <button id="osc-start" type="button" class="py-2.5 px-3 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition-all shadow-sm">Start</button>
+                                <button id="osc-pause" type="button" class="py-2.5 px-3 rounded-xl font-semibold text-sm text-white bg-amber-500 hover:bg-amber-400 active:scale-[0.98] transition-all shadow-sm">Pauza</button>
+                                <button id="osc-reset" type="button" class="py-2.5 px-3 rounded-xl font-semibold text-sm text-white bg-slate-700 hover:bg-slate-600 active:scale-[0.98] transition-all shadow-sm">Reset</button>
+                            </div>
+                            <button id="osc-impulse" type="button" class="w-full py-2 px-3 rounded-xl font-semibold text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors">
+                                + Nadaj dodatkowy impuls prędkości
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Obszar wykresu, animacji sprężyny i pasków energii -->
+                    <div class="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                        <div class="relative w-full rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <canvas id="oscillatorCanvas" class="w-full h-[360px] sm:h-[400px] block"></canvas>
+                        </div>
+
+                        <!-- Paski energii Ek i Ep -->
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                <span>Przemiany energii mechanicznej</span>
+                                <span id="osc-etot-label" class="font-mono text-slate-800">E<sub>całk</sub> = 8.00 J • Okres T₀ = 1.54 s</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span class="text-emerald-700">Energia kinetyczna E<sub>k</sub></span>
+                                        <span id="osc-ek-val" class="font-mono text-slate-700">0.00 J</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                        <div id="osc-ek-bar" class="h-full bg-emerald-500 rounded-full transition-[width] duration-75" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span class="text-rose-700">Energia potencjalna E<sub>p</sub></span>
+                                        <span id="osc-ep-val" class="font-mono text-slate-700">8.00 J</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                                        <div id="osc-ep-bar" class="h-full bg-rose-500 rounded-full transition-[width] duration-75" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Odczyty liczbowe -->
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200/80 text-center">
+                                <div class="bg-white rounded-lg py-2 px-2 border border-slate-200/60">
+                                    <div class="text-[11px] text-slate-500">Położenie x(t)</div>
+                                    <div id="osc-x-readout" class="font-mono text-xs sm:text-sm font-bold text-blue-600">+0.80 m</div>
+                                </div>
+                                <div class="bg-white rounded-lg py-2 px-2 border border-slate-200/60">
+                                    <div class="text-[11px] text-slate-500">Prędkość v(t)</div>
+                                    <div id="osc-v-readout" class="font-mono text-xs sm:text-sm font-bold text-emerald-600">0.00 m/s</div>
+                                </div>
+                                <div class="bg-white rounded-lg py-2 px-2 border border-slate-200/60">
+                                    <div class="text-[11px] text-slate-500">Siła F(t)</div>
+                                    <div id="osc-f-readout" class="font-mono text-xs sm:text-sm font-bold text-rose-600">-20.00 N</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- LABORATORIUM 2: SUPERPOZYCJA FAL I DUDNIENIA                          -->
+        <!-- ===================================================================== -->
+        <section id="lab2" data-reveal class="scroll-mt-24 transition-all duration-700 ease-out">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-2">Laboratorium 2</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Superpozycja dwóch fal i zjawisko dudnień</h2>
+                </div>
+                <p class="text-sm text-slate-600 max-w-xl">
+                    Zbadaj, jak dodawanie dwóch fal harmonicznych o zbliżonych częstotliwościach tworzy charakterystyczną obwiednię dudnień.
+                </p>
+            </div>
+
+            <!-- Gotowe scenariusze (Presets) -->
+            <div class="flex flex-wrap items-center gap-2 mb-5">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Gotowe scenariusze:</span>
+                <button type="button" data-beat-preset="beats" class="beat-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition-colors">
+                    Dudnienia (f₁ ≈ f₂)
+                </button>
+                <button type="button" data-beat-preset="constructive" class="beat-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors">
+                    Wzmocnienie (Δφ = 0°)
+                </button>
+                <button type="button" data-beat-preset="destructive" class="beat-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors">
+                    Wygaszenie (Δφ = 180°)
+                </button>
+                <button type="button" data-beat-preset="fifth" class="beat-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors">
+                    Współbrzmienie 3:2
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Suwaki i opcje Lab 2 -->
+                    <div class="lg:col-span-4 p-5 sm:p-6 bg-slate-50/80 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="beat-f1" class="text-slate-700">Częstotliwość fali 1 (<span class="font-mono text-emerald-600">f₁</span>)</label>
+                                    <output id="beat-f1-val" class="font-mono text-emerald-600">5.0 Hz</output>
+                                </div>
+                                <input id="beat-f1" type="range" min="1.0" max="12.0" step="0.1" value="5.0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="beat-f2" class="text-slate-700">Częstotliwość fali 2 (<span class="font-mono text-amber-600">f₂</span>)</label>
+                                    <output id="beat-f2-val" class="font-mono text-amber-600">5.5 Hz</output>
+                                </div>
+                                <input id="beat-f2" type="range" min="1.0" max="12.0" step="0.1" value="5.5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="beat-phase" class="text-slate-700">Przesunięcie fazowe (<span class="font-mono text-blue-600">Δφ</span>)</label>
+                                    <output id="beat-phase-val" class="font-mono text-blue-600">0°</output>
+                                </div>
+                                <input id="beat-phase" type="range" min="0" max="360" step="5" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                            </div>
+
+                            <!-- Warstwy wykresu -->
+                            <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Warstwy na wykresie</div>
+                                <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                                    <input id="beat-show-components" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600">
+                                    <span>Fale składowe <span class="font-mono text-emerald-600 font-semibold">y₁</span> i <span class="font-mono text-amber-600 font-semibold">y₂</span></span>
+                                </label>
+                                <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer select-none">
+                                    <input id="beat-show-envelope" type="checkbox" checked class="w-4 h-4 rounded text-rose-600">
+                                    <span>Obwiednia dudnień <span class="font-mono text-rose-500 font-semibold">±A<sub>wyp</sub></span></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <button id="beat-toggle-anim" type="button" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-white bg-slate-800 hover:bg-slate-700 transition-colors">
+                                Pauza / Wznów propagację fal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Wykres fal składowych oraz fali wypadkowej z obwiednią -->
+                    <div class="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                        <div class="relative w-full rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <canvas id="beatsCanvas" class="w-full h-[360px] sm:h-[400px] block"></canvas>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                                <div class="text-xs text-slate-500">Częstotliwość dudnień |f₁ − f₂|</div>
+                                <div id="beat-freq-diff" class="font-mono text-base sm:text-lg font-bold text-rose-600 mt-0.5">0.50 Hz</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                                <div class="text-xs text-slate-500">Częstotliwość nośna (f₁ + f₂)/2</div>
+                                <div id="beat-freq-avg" class="font-mono text-base sm:text-lg font-bold text-cyan-700 mt-0.5">5.25 Hz</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+                                <div class="text-xs text-slate-500">Charakter zjawiska</div>
+                                <div id="beat-status" class="text-xs sm:text-sm font-bold text-slate-800 mt-1">Wyraźne dudnienia (okres 2.00 s)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- LABORATORIUM 3: SYNTEZA FOURIERA I EPICYKLE                           -->
+        <!-- ===================================================================== -->
+        <section id="lab3" data-reveal class="scroll-mt-24 transition-all duration-700 ease-out">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full mb-2">Laboratorium 3</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Synteza Fouriera: obracające się epicykle</h2>
+                </div>
+                <p class="text-sm text-slate-600 max-w-xl">
+                    Zobacz geometryczną interpretację szeregu Fouriera — suma wektorów wirujących z częstościami <span class="font-mono">nω₀</span> kreśli dowolny kształt fali.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Panel sterowania Lab 3 -->
+                    <div class="lg:col-span-4 p-5 sm:p-6 bg-slate-50/80 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <!-- Wybór kształtu fali -->
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Kształt fali docelowej</div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button type="button" data-wave="square" class="fourier-wave-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all">
+                                        Prostokątna
+                                    </button>
+                                    <button type="button" data-wave="sawtooth" class="fourier-wave-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all">
+                                        Piłokształtna
+                                    </button>
+                                    <button type="button" data-wave="triangle" class="fourier-wave-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all">
+                                        Trójkątna
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Suwak liczby harmonicznych N -->
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="fourier-n" class="text-slate-700">Liczba harmonicznych (<span class="font-mono text-indigo-600">N</span>)</label>
+                                    <output id="fourier-n-val" class="font-mono text-indigo-600">5</output>
+                                </div>
+                                <input id="fourier-n" type="range" min="1" max="30" step="1" value="5" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                                    <span>1 (czysta sinusoida)</span>
+                                    <span>30 harmonicznych</span>
+                                </div>
+                            </div>
+
+                            <!-- Suwak prędkości animacji -->
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-1.5">
+                                    <label for="fourier-speed" class="text-slate-700">Prędkość obrotu epicykli</label>
+                                    <output id="fourier-speed-val" class="font-mono text-indigo-600">1.0x</output>
+                                </div>
+                                <input id="fourier-speed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                            </div>
+
+                            <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700 cursor-pointer select-none pt-2 border-t border-slate-200">
+                                <input id="fourier-show-ideal" type="checkbox" checked class="w-4 h-4 rounded text-indigo-600">
+                                <span>Pokaż idealny kształt odniesienia</span>
+                            </label>
+
+                            <!-- Wzór bieżącej fali -->
+                            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs">
+                                <div class="font-bold text-slate-700 mb-1">Wzór rozwinięcia:</div>
+                                <div id="fourier-formula" class="font-mono text-indigo-700 leading-relaxed">
+                                    f(t) = (4/π) · [sin(ωt) + ⅓sin(3ωt) + ⅕sin(5ωt) + ...]
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2">
+                            <button id="fourier-toggle" type="button" class="py-2.5 px-3 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-500 transition-colors">
+                                Pauza / Wznów
+                            </button>
+                            <button id="fourier-clear" type="button" class="py-2.5 px-3 rounded-xl font-semibold text-sm text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition-colors">
+                                Wyczyść ślad
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Animacja epicykli + wykres rekonstrukcji -->
+                    <div class="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                        <div class="relative w-full rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+                            <canvas id="fourierCanvas" class="w-full h-[380px] sm:h-[420px] block"></canvas>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-slate-700">
+                            <div>
+                                <strong class="text-indigo-900">Wskazówka dydaktyczna:</strong> Zwróć uwagę na charakterystyczne „rogi” na krawędziach skoku fali prostokątnej — to <strong>zjawisko Gibbsa</strong> (~9% przeregulowania), które nie znika nawet przy bardzo dużym N.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- QUIZ SPRAWDZAJĄCY WIEDZĘ                                             -->
+        <!-- ===================================================================== -->
+        <section id="quiz" data-reveal class="scroll-mt-24 transition-all duration-700 ease-out">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 p-6 sm:p-8 lg:p-10">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-slate-200">
+                    <div>
+                        <span class="inline-block text-xs font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 border border-cyan-200 px-3 py-1 rounded-full mb-2">Sprawdź swoją wiedzę</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Interaktywny quiz z fal i drgań</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2 rounded-xl bg-slate-900 text-white font-mono text-sm font-bold">
+                            Wynik: <span id="quiz-score" class="text-cyan-400">0</span> / 4
+                        </div>
+                        <button id="quiz-reset" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors">
+                            Resetuj quiz
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Pytania zostaną wygenerowane dynamicznie przez JavaScript -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Stopka -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-2.5 text-slate-200 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                FizykaFal — Interaktywny Przewodnik Edukacyjny
+            </div>
+            <p class="text-xs text-slate-500 text-center sm:text-right">
+                Samodzielny projekt HTML5 Canvas + Tailwind CSS • Gotowy do publikacji w GitHub Pages
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // POMOCNICZE FUNKCJE KONFIGURACJI CANVAS (DPI + RESPONSYWNOŚĆ)
+        // =========================================================================
+        function setupHiDPICanvas(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const width = Math.max(100, rect.width);
+            const height = Math.max(100, rect.height);
+            if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, width, height };
+        }
+
+        function drawArrow2D(ctx, x1, y1, x2, y2, color, label) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 3) return;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            const angle = Math.atan2(dy, dx);
+            const head = Math.min(10, len * 0.35);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+
+            if (label) {
+                ctx.font = 'bold 12px "JetBrains Mono", monospace';
+                ctx.fillText(label, x2 + (dx >= 0 ? 6 : -22), y2 - 6);
+            }
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 1. PASEK POSTĘPU CZYTANIA, SCROLL-SPY, MENU MOBILNE I SCROLL-REVEAL
+        // =========================================================================
+        (function initNavigationAndUI() {
+            const progressBar = document.getElementById('reading-progress');
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('icon-menu-open');
+            const iconClose = document.getElementById('icon-menu-close');
+
+            function updateReadingProgress() {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                progressBar.style.width = pct + '%';
+            }
+
+            window.addEventListener('scroll', updateReadingProgress, { passive: true });
+            updateReadingProgress();
+
+            // Menu mobilne (hamburger)
+            function setMobileMenu(open) {
+                mobileBtn.setAttribute('aria-expanded', String(open));
+                mobileMenu.classList.toggle('hidden', !open);
+                iconOpen.classList.toggle('hidden', open);
+                iconClose.classList.toggle('hidden', !open);
+            }
+
+            mobileBtn.addEventListener('click', () => {
+                const isOpen = mobileBtn.getAttribute('aria-expanded') === 'true';
+                setMobileMenu(!isOpen);
+            });
+
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => setMobileMenu(false));
+            });
+
+            // Scroll-Spy dla sekcji
+            const sectionIds = ['wstep', 'lab1', 'lab2', 'lab3', 'quiz'];
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            function updateScrollSpy() {
+                const scrollPos = window.scrollY + 180;
+                let currentId = sectionIds[0];
+
+                for (const id of sectionIds) {
+                    const sec = document.getElementById(id);
+                    if (sec && sec.offsetTop <= scrollPos) {
+                        currentId = id;
+                    }
+                }
+
+                navLinks.forEach(link => {
+                    const target = link.getAttribute('data-nav');
+                    const isQuiz = target === 'quiz';
+                    if (target === currentId) {
+                        if (isQuiz) {
+                            link.classList.add('bg-cyan-500', 'text-slate-950');
+                            link.classList.remove('bg-cyan-500/15', 'text-cyan-300');
+                        } else {
+                            link.classList.add('bg-slate-800', 'text-cyan-400');
+                            link.classList.remove('text-slate-300');
+                        }
+                    } else {
+                        if (isQuiz) {
+                            link.classList.remove('bg-cyan-500', 'text-slate-950');
+                            link.classList.add('bg-cyan-500/15', 'text-cyan-300');
+                        } else {
+                            link.classList.remove('bg-slate-800', 'text-cyan-400');
+                            link.classList.add('text-slate-300');
+                        }
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', updateScrollSpy, { passive: true });
+            updateScrollSpy();
+
+            // Animacje pojawiania się sekcji przy przewijaniu
+            const revealEls = document.querySelectorAll('[data-reveal]');
+            if ('IntersectionObserver' in window) {
+                revealEls.forEach(el => {
+                    el.classList.add('opacity-0', 'translate-y-6');
+                });
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.remove('opacity-0', 'translate-y-6');
+                            entry.target.classList.add('opacity-100', 'translate-y-0');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08 });
+                revealEls.forEach(el => observer.observe(el));
+            }
+        })();
+
+        // =========================================================================
+        // 2. ANIMOWANE TŁO FALOWE W BANERZE HERO
+        // =========================================================================
+        const heroCanvas = document.getElementById('heroCanvas');
+        let heroTime = 0;
+
+        function renderHeroBanner(dt) {
+            heroTime += dt;
+            const { ctx, width, height } = setupHiDPICanvas(heroCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            // Subtelna siatka techniczna
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+            ctx.lineWidth = 1;
+            const grid = 48;
+            for (let x = 0; x < width; x += grid) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < height; y += grid) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            const waves = [
+                { amp: 34, freq: 0.008, speed: 1.4, color: 'rgba(34, 211, 238, 0.28)', lineW: 2.2, offset: 0.48 },
+                { amp: 26, freq: 0.013, speed: -1.1, color: 'rgba(99, 102, 241, 0.28)', lineW: 2.0, offset: 0.54 },
+                { amp: 18, freq: 0.021, speed: 2.1, color: 'rgba(56, 189, 248, 0.18)', lineW: 1.5, offset: 0.44 }
+            ];
+
+            waves.forEach(w => {
+                ctx.beginPath();
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = w.lineW;
+                for (let x = 0; x <= width; x += 6) {
+                    const env = Math.sin((x / width) * Math.PI);
+                    const y = height * w.offset +
+                        Math.sin(x * w.freq + heroTime * w.speed) * w.amp * env +
+                        Math.cos(x * w.freq * 0.5 - heroTime * 0.7) * (w.amp * 0.4);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+        }
+
+        // =========================================================================
+        // 3. LABORATORIUM 1: TŁUMIONY OSCYLATOR HARMONICZNY
+        // =========================================================================
+        const oscCanvas = document.getElementById('oscillatorCanvas');
+        const elOscMass = document.getElementById('osc-mass');
+        const elOscK = document.getElementById('osc-k');
+        const elOscB = document.getElementById('osc-b');
+        const elOscX0 = document.getElementById('osc-x0');
+        const chkOscV = document.getElementById('osc-show-v');
+        const chkOscF = document.getElementById('osc-show-f');
+
+        const oscState = {
+            x: 0.8,      // m
+            v: 0.0,      // m/s
+            t: 0.0,      // s
+            running: true,
+            history: [],
+            maxHistory: 260
+        };
+
+        function getOscParams() {
+            const m = parseFloat(elOscMass.value);
+            const k = parseFloat(elOscK.value);
+            const b = parseFloat(elOscB.value);
+            const x0 = parseFloat(elOscX0.value) / 100; // cm -> m
+            return { m, k, b, x0 };
+        }
+
+        function updateOscLabels() {
+            const p = getOscParams();
+            document.getElementById('osc-mass-val').textContent = p.m.toFixed(1) + ' kg';
+            document.getElementById('osc-k-val').textContent = p.k.toFixed(0) + ' N/m';
+            document.getElementById('osc-b-val').textContent = p.b.toFixed(2) + ' kg/s';
+            document.getElementById('osc-x0-val').textContent = (p.x0 * 100).toFixed(0) + ' cm';
+        }
+
+        function resetOscillator() {
+            const p = getOscParams();
+            oscState.x = p.x0;
+            oscState.v = 0;
+            oscState.t = 0;
+            oscState.history = [{ t: 0, x: oscState.x }];
+        }
+
+        function stepOscillator(dt) {
+            if (!oscState.running) return;
+            const p = getOscParams();
+            // Metoda RK4 (Runge-Kutta 4. rzędu) dla wysokiej dokładności zachowania energii
+            const subSteps = 6;
+            const h = dt / subSteps;
+
+            const accel = (pos, vel) => (-p.k * pos - p.b * vel) / p.m;
+
+            for (let i = 0; i < subSteps; i++) {
+                const k1x = oscState.v;
+                const k1v = accel(oscState.x, oscState.v);
+
+                const k2x = oscState.v + 0.5 * h * k1v;
+                const k2v = accel(oscState.x + 0.5 * h * k1x, oscState.v + 0.5 * h * k1v);
+
+                const k3x = oscState.v + 0.5 * h * k2v;
+                const k3v = accel(oscState.x + 0.5 * h * k2x, oscState.v + 0.5 * h * k2v);
+
+                const k4x = oscState.v + h * k3v;
+                const k4v = accel(oscState.x + h * k3x, oscState.v + h * k3v);
+
+                oscState.x += (h / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+                oscState.v += (h / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+                oscState.t += h;
+            }
+
+            oscState.history.push({ t: oscState.t, x: oscState.x });
+            if (oscState.history.length > oscState.maxHistory) {
+                oscState.history.shift();
+            }
+        }
+
+        function renderOscillator() {
+            const { ctx, width, height } = setupHiDPICanvas(oscCanvas);
+            const p = getOscParams();
+            ctx.clearRect(0, 0, width, height);
+
+            const splitY = height * 0.46;
+
+            // --- GÓRNA CZĘŚĆ: SPRĘŻYNA, ŚCIANA I MASA ---
+            const wallX = 28;
+            const eqX = width * 0.52;
+            const maxPxDisp = Math.min(width * 0.34, 180);
+            const massX = eqX + (oscState.x / 1.1) * maxPxDisp;
+            const springY = splitY * 0.52;
+
+            // Linia położenia równowagi x = 0
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(eqX, 18);
+            ctx.lineTo(eqX, splitY - 12);
+            ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillText('x = 0', eqX - 16, 14);
+            ctx.restore();
+
+            // Ściana po lewej stronie
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(wallX - 10, springY - 38, 10, 76);
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            for (let sy = springY - 34; sy <= springY + 34; sy += 10) {
+                ctx.beginPath();
+                ctx.moveTo(wallX - 10, sy);
+                ctx.lineTo(wallX - 18, sy + 6);
+                ctx.stroke();
+            }
+
+            // Rysowanie sprężyny (zygzak)
+            const blockSize = 44 + p.m * 3.5;
+            const springEnd = massX - blockSize / 2;
+            const coils = 16;
+            const lead = 14;
+            const usableLen = Math.max(20, springEnd - wallX - lead * 2);
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.4;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(wallX, springY);
+            ctx.lineTo(wallX + lead, springY);
+            for (let i = 1; i <= coils; i++) {
+                const cx = wallX + lead + (usableLen * (i - 0.5)) / coils;
+                const cy = springY + (i % 2 === 0 ? -13 : 13);
+                ctx.lineTo(cx, cy);
+            }
+            ctx.lineTo(springEnd - lead, springY);
+            ctx.lineTo(springEnd, springY);
+            ctx.stroke();
+
+            // Klocek (masa m)
+            const grad = ctx.createLinearGradient(massX - blockSize / 2, springY - blockSize / 2, massX + blockSize / 2, springY + blockSize / 2);
+            grad.addColorStop(0, '#3b82f6');
+            grad.addColorStop(1, '#1d4ed8');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(massX - blockSize / 2, springY - blockSize / 2, blockSize, blockSize, 10);
+            ctx.fill();
+            ctx.strokeStyle = '#93c5fd';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(p.m.toFixed(1) + 'kg', massX, springY + 4);
+            ctx.textAlign = 'left';
+
+            // Wektory prędkości i siły na klocku
+            const netForce = -p.k * oscState.x - p.b * oscState.v;
+            if (chkOscV.checked) {
+                const vArrowPx = Math.max(-110, Math.min(110, oscState.v * 22));
+                drawArrow2D(ctx, massX, springY - blockSize / 2 - 10, massX + vArrowPx, springY - blockSize / 2 - 10, '#10b981', 'v');
+            }
+            if (chkOscF.checked) {
+                const fArrowPx = Math.max(-110, Math.min(110, netForce * 2.2));
+                drawArrow2D(ctx, massX, springY + blockSize / 2 + 12, massX + fArrowPx, springY + blockSize / 2 + 12, '#f43f5e', 'F');
+            }
+
+            // Separator sekcji
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, splitY);
+            ctx.lineTo(width, splitY);
+            ctx.stroke();
+
+            // --- DOLNA CZĘŚĆ: WYKRES x(t) NA ŻYWO ---
+            const graphTop = splitY + 18;
+            const graphBottom = height - 18;
+            const graphMidY = (graphTop + graphBottom) / 2;
+            const graphHalfH = (graphBottom - graphTop) * 0.42;
+
+            // Oś czasu
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(20, graphMidY);
+            ctx.lineTo(width - 20, graphMidY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillText('Wykres wychylenia x(t)', 20, splitY + 14);
+
+            if (oscState.history.length > 1) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const startX = 24;
+                const availW = width - 48;
+                oscState.history.forEach((pt, idx) => {
+                    const px = startX + (idx / (oscState.maxHistory - 1)) * availW;
+                    const py = graphMidY - (pt.x / 1.1) * graphHalfH;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+
+                // Aktualny punkt na wykresie
+                const lastIdx = oscState.history.length - 1;
+                const lastPt = oscState.history[lastIdx];
+                const dotX = startX + (lastIdx / (oscState.maxHistory - 1)) * availW;
+                const dotY = graphMidY - (lastPt.x / 1.1) * graphHalfH;
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Aktualizacja pasków energii oraz telemetrii
+            const ek = 0.5 * p.m * oscState.v * oscState.v;
+            const ep = 0.5 * p.k * oscState.x * oscState.x;
+            const etot = ek + ep;
+            const refMaxE = Math.max(0.5 * p.k * p.x0 * p.x0, etot, 0.01);
+            const t0 = 2 * Math.PI * Math.sqrt(p.m / p.k);
+
+            document.getElementById('osc-ek-val').textContent = ek.toFixed(2) + ' J';
+            document.getElementById('osc-ep-val').textContent = ep.toFixed(2) + ' J';
+            document.getElementById('osc-ek-bar').style.width = Math.min(100, (ek / refMaxE) * 100).toFixed(1) + '%';
+            document.getElementById('osc-ep-bar').style.width = Math.min(100, (ep / refMaxE) * 100).toFixed(1) + '%';
+            document.getElementById('osc-etot-label').innerHTML = `E<sub>całk</sub> = ${etot.toFixed(2)} J • Okres T₀ = ${t0.toFixed(2)} s`;
+
+            document.getElementById('osc-x-readout').textContent = (oscState.x >= 0 ? '+' : '') + oscState.x.toFixed(2) + ' m';
+            document.getElementById('osc-v-readout').textContent = (oscState.v >= 0 ? '+' : '') + oscState.v.toFixed(2) + ' m/s';
+            document.getElementById('osc-f-readout').textContent = (netForce >= 0 ? '+' : '') + netForce.toFixed(2) + ' N';
+        }
+
+        [elOscMass, elOscK, elOscB, elOscX0].forEach(el => {
+            el.addEventListener('input', () => {
+                updateOscLabels();
+                if (el === elOscX0 && !oscState.running) {
+                    resetOscillator();
+                }
+            });
+        });
+
+        document.getElementById('osc-start').addEventListener('click', () => { oscState.running = true; });
+        document.getElementById('osc-pause').addEventListener('click', () => { oscState.running = false; });
+        document.getElementById('osc-reset').addEventListener('click', () => {
+            resetOscillator();
+            oscState.running = true;
+        });
+        document.getElementById('osc-impulse').addEventListener('click', () => {
+            oscState.v += (oscState.v >= 0 ? 1.8 : -1.8);
+            oscState.running = true;
+        });
+
+        updateOscLabels();
+        resetOscillator();
+
+        // =========================================================================
+        // 4. LABORATORIUM 2: SUPERPOZYCJA FAL I DUDNIENIA
+        // =========================================================================
+        const beatsCanvas = document.getElementById('beatsCanvas');
+        const elBeatF1 = document.getElementById('beat-f1');
+        const elBeatF2 = document.getElementById('beat-f2');
+        const elBeatPhase = document.getElementById('beat-phase');
+        const chkBeatComp = document.getElementById('beat-show-components');
+        const chkBeatEnv = document.getElementById('beat-show-envelope');
+
+        let beatTime = 0;
+        let beatRunning = true;
+
+        function updateBeatLabelsAndStats() {
+            const f1 = parseFloat(elBeatF1.value);
+            const f2 = parseFloat(elBeatF2.value);
+            const deg = parseFloat(elBeatPhase.value);
+            const diff = Math.abs(f1 - f2);
+            const avg = 0.5 * (f1 + f2);
+
+            document.getElementById('beat-f1-val').textContent = f1.toFixed(1) + ' Hz';
+            document.getElementById('beat-f2-val').textContent = f2.toFixed(1) + ' Hz';
+            document.getElementById('beat-phase-val').textContent = deg.toFixed(0) + '°';
+
+            document.getElementById('beat-freq-diff').textContent = diff.toFixed(2) + ' Hz';
+            document.getElementById('beat-freq-avg').textContent = avg.toFixed(2) + ' Hz';
+
+            let statusText = '';
+            if (diff < 0.05) {
+                if (deg === 180) statusText = 'Interferencja destruktywna (wygaszenie)';
+                else if (deg === 0 || deg === 360) statusText = 'Interferencja konstruktywna (2× amplituda)';
+                else statusText = `Stałe przesunięcie fazowe Δφ = ${deg}°`;
+            } else if (diff <= 2.0) {
+                statusText = `Wyraźne dudnienia (okres T = ${(1 / diff).toFixed(2)} s)`;
+            } else {
+                statusText = 'Szybka modulacja złożona (współbrzmienie)';
+            }
+            document.getElementById('beat-status').textContent = statusText;
+        }
+
+        function renderBeats(dt) {
+            if (beatRunning) beatTime += dt * 0.45;
+            const { ctx, width, height } = setupHiDPICanvas(beatsCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const f1 = parseFloat(elBeatF1.value);
+            const f2 = parseFloat(elBeatF2.value);
+            const phi = (parseFloat(elBeatPhase.value) * Math.PI) / 180;
+
+            const topH = height * 0.42;
+            const botTop = height * 0.48;
+            const botH = height - botTop - 16;
+
+            const topMidY = topH * 0.54;
+            const botMidY = botTop + botH * 0.5;
+            const amp1 = topH * 0.34;
+            const ampRes = botH * 0.22; // Maksymalna suma = 2 * ampRes
+
+            const padX = 20;
+            const plotW = width - padX * 2;
+            const windowSec = 2.2; // okno czasowe widoczne na wykresie
+
+            // Siatka i osie
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            ctx.lineWidth = 1;
+            [topMidY, botMidY].forEach(y => {
+                ctx.beginPath();
+                ctx.moveTo(padX, y);
+                ctx.lineTo(width - padX, y);
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillText('Fale składowe: y₁(t) [zielona] oraz y₂(t) [pomarańczowa]', padX, 16);
+            ctx.fillText('Fala wypadkowa: y(t) = y₁(t) + y₂(t) oraz obwiednia dudnień', padX, botTop + 10);
+
+            // Rysowanie fal składowych y1 oraz y2
+            if (chkBeatComp.checked) {
+                ctx.lineWidth = 1.8;
+                // Fala 1
+                ctx.strokeStyle = '#10b981';
+                ctx.beginPath();
+                for (let i = 0; i <= plotW; i += 2) {
+                    const tau = (i / plotW) * windowSec + beatTime;
+                    const y1 = Math.sin(2 * Math.PI * f1 * tau);
+                    const py = topMidY - y1 * amp1;
+                    if (i === 0) ctx.moveTo(padX + i, py);
+                    else ctx.lineTo(padX + i, py);
+                }
+                ctx.stroke();
+
+                // Fala 2
+                ctx.strokeStyle = '#f59e0b';
+                ctx.beginPath();
+                for (let i = 0; i <= plotW; i += 2) {
+                    const tau = (i / plotW) * windowSec + beatTime;
+                    const y2 = Math.sin(2 * Math.PI * f2 * tau + phi);
+                    const py = topMidY - y2 * amp1;
+                    if (i === 0) ctx.moveTo(padX + i, py);
+                    else ctx.lineTo(padX + i, py);
+                }
+                ctx.stroke();
+            }
+
+            // Rysowanie fali wypadkowej y = y1 + y2
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let i = 0; i <= plotW; i += 2) {
+                const tau = (i / plotW) * windowSec + beatTime;
+                const ySum = Math.sin(2 * Math.PI * f1 * tau) + Math.sin(2 * Math.PI * f2 * tau + phi);
+                const py = botMidY - ySum * ampRes;
+                if (i === 0) ctx.moveTo(padX + i, py);
+                else ctx.lineTo(padX + i, py);
+            }
+            ctx.stroke();
+
+            // Obwiednia dudnień: ±2 * cos(pi*(f1 - f2)*tau - phi/2)
+            if (chkBeatEnv.checked) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.7;
+
+                [1, -1].forEach(sign => {
+                    ctx.beginPath();
+                    for (let i = 0; i <= plotW; i += 3) {
+                        const tau = (i / plotW) * windowSec + beatTime;
+                        const env = 2 * Math.abs(Math.cos(Math.PI * (f1 - f2) * tau - phi * 0.5));
+                        const py = botMidY - sign * env * ampRes;
+                        if (i === 0) ctx.moveTo(padX + i, py);
+                        else ctx.lineTo(padX + i, py);
+                    }
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+        }
+
+        [elBeatF1, elBeatF2, elBeatPhase].forEach(el => {
+            el.addEventListener('input', updateBeatLabelsAndStats);
+        });
+
+        document.getElementById('beat-toggle-anim').addEventListener('click', () => {
+            beatRunning = !beatRunning;
+        });
+
+        document.querySelectorAll('.beat-preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const preset = btn.getAttribute('data-beat-preset');
+                if (preset === 'beats') {
+                    elBeatF1.value = 5.0; elBeatF2.value = 5.5; elBeatPhase.value = 0;
+                } else if (preset === 'constructive') {
+                    elBeatF1.value = 4.0; elBeatF2.value = 4.0; elBeatPhase.value = 0;
+                } else if (preset === 'destructive') {
+                    elBeatF1.value = 4.0; elBeatF2.value = 4.0; elBeatPhase.value = 180;
+                } else if (preset === 'fifth') {
+                    elBeatF1.value = 4.0; elBeatF2.value = 6.0; elBeatPhase.value = 0;
+                }
+                document.querySelectorAll('.beat-preset-btn').forEach(b => {
+                    b.className = 'beat-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors';
+                });
+                btn.className = 'beat-preset-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 transition-colors';
+                updateBeatLabelsAndStats();
+            });
+        });
+
+        updateBeatLabelsAndStats();
+
+        // =========================================================================
+        // 5. LABORATORIUM 3: SYNTEZA FOURIERA I EPICYKLE
+        // =========================================================================
+        const fourierCanvas = document.getElementById('fourierCanvas');
+        const elFourierN = document.getElementById('fourier-n');
+        const elFourierSpeed = document.getElementById('fourier-speed');
+        const chkFourierIdeal = document.getElementById('fourier-show-ideal');
+
+        const fourierState = {
+            waveType: 'square',
+            angle: 0,
+            running: true,
+            trace: []
+        };
+
+        const fourierFormulas = {
+            square: 'f(t) = (4/π) · ∑ [sin((2k−1)ωt) / (2k−1)] (tylko nieparzyste harmoniczne)',
+            sawtooth: 'f(t) = (2/π) · ∑ [(−1)ⁿ⁺¹ · sin(nωt) / n] (wszystkie harmoniczne)',
+            triangle: 'f(t) = (8/π²) · ∑ [(−1)ᵏ · sin((2k+1)ωt) / (2k+1)²] (szybka zbieżność 1/n²)'
+        };
+
+        function updateFourierLabels() {
+            document.getElementById('fourier-n-val').textContent = elFourierN.value;
+            document.getElementById('fourier-speed-val').textContent = parseFloat(elFourierSpeed.value).toFixed(1) + 'x';
+            document.getElementById('fourier-formula').textContent = fourierFormulas[fourierState.waveType];
+        }
+
+        function getHarmonicTerm(type, index, baseRadius) {
+            // index = 0, 1, 2, ...
+            if (type === 'square') {
+                const n = index * 2 + 1;
+                const radius = baseRadius * (4 / (n * Math.PI));
+                return { n, radius };
+            } else if (type === 'sawtooth') {
+                const n = index + 1;
+                const sign = n % 2 === 0 ? -1 : 1;
+                const radius = baseRadius * sign * (2 / (n * Math.PI));
+                return { n, radius };
+            } else {
+                const n = index * 2 + 1;
+                const sign = index % 2 === 0 ? 1 : -1;
+                const radius = baseRadius * sign * (8 / (Math.PI * Math.PI * n * n));
+                return { n, radius };
+            }
+        }
+
+        function evalIdealWave(type, theta) {
+            const phase = ((theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            if (type === 'square') {
+                return phase < Math.PI ? 1 : -1;
+            } else if (type === 'sawtooth') {
+                // Fala piłokształtna odpowiadająca szeregowi sinusowemu
+                return 1 - phase / Math.PI;
+            } else {
+                // Fala trójkątna
+                if (phase < Math.PI / 2) return phase / (Math.PI / 2);
+                if (phase < (3 * Math.PI) / 2) return 1 - ((phase - Math.PI / 2) / (Math.PI / 2));
+                return -1 + ((phase - (3 * Math.PI) / 2) / (Math.PI / 2));
+            }
+        }
+
+        function renderFourier(dt) {
+            const speed = parseFloat(elFourierSpeed.value);
+            if (fourierState.running) {
+                fourierState.angle += dt * 1.65 * speed;
+            }
+
+            const { ctx, width, height } = setupHiDPICanvas(fourierCanvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const isNarrow = width < 560;
+            const centerX = isNarrow ? width * 0.5 : Math.min(185, width * 0.27);
+            const centerY = isNarrow ? height * 0.32 : height * 0.52;
+            const baseRadius = isNarrow ? Math.min(width * 0.19, 64) : Math.min(width * 0.13, 76);
+
+            const waveStartX = isNarrow ? 24 : centerX + baseRadius * 1.65;
+            const waveCenterY = isNarrow ? height * 0.74 : centerY;
+            const waveScaleY = isNarrow ? height * 0.16 : baseRadius;
+
+            const N = parseInt(elFourierN.value, 10);
+
+            // Rysowanie epicykli (kręgi + ramiona wektorowe)
+            let x = centerX;
+            let y = centerY;
+
+            for (let i = 0; i < N; i++) {
+                const prevX = x;
+                const prevY = y;
+                const { n, radius } = getHarmonicTerm(fourierState.waveType, i, baseRadius);
+                const absR = Math.abs(radius);
+
+                x += radius * Math.cos(n * fourierState.angle);
+                y -= radius * Math.sin(n * fourierState.angle);
+
+                // Okrąg harmonicznej
+                ctx.strokeStyle = i === 0 ? 'rgba(129, 140, 248, 0.45)' : 'rgba(148, 163, 184, 0.22)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(prevX, prevY, absR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Wektor promienia
+                ctx.strokeStyle = i === 0 ? '#818cf8' : 'rgba(226, 232, 240, 0.75)';
+                ctx.lineWidth = i === 0 ? 2 : 1.3;
+                ctx.beginPath();
+                ctx.moveTo(prevX, prevY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+
+            // Zapis punktu do śladu
+            const normVal = (centerY - y) / baseRadius;
+            if (fourierState.running) {
+                fourierState.trace.unshift({ val: normVal, angle: fourierState.angle });
+                if (fourierState.trace.length > 420) {
+                    fourierState.trace.pop();
+                }
+            }
+
+            const drawY = waveCenterY - normVal * waveScaleY;
+
+            // Linia łącząca koniec epicykli z rysowanym wykresem
+            ctx.save();
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.6)';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(waveStartX, drawY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Oś pozioma wykresu fali
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(waveStartX, waveCenterY);
+            ctx.lineTo(width - 16, waveCenterY);
+            ctx.stroke();
+
+            // Idealna fala odniesienia (przerywana)
+            if (chkFourierIdeal.checked && fourierState.trace.length > 1) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                const stepPx = 1.6;
+                fourierState.trace.forEach((pt, idx) => {
+                    const px = waveStartX + idx * stepPx;
+                    if (px > width - 16) return;
+                    const idealY = waveCenterY - evalIdealWave(fourierState.waveType, pt.angle) * waveScaleY;
+                    if (idx === 0) ctx.moveTo(px, idealY);
+                    else ctx.lineTo(px, idealY);
+                });
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Rekonstruowana krzywa Fouriera
+            if (fourierState.trace.length > 1) {
+                ctx.strokeStyle = '#22d3ee';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                const stepPx = 1.6;
+                fourierState.trace.forEach((pt, idx) => {
+                    const px = waveStartX + idx * stepPx;
+                    if (px > width - 16) return;
+                    const py = waveCenterY - pt.val * waveScaleY;
+                    if (idx === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+            }
+
+            // Świecące punkty na końcu wektora i początku wykresu
+            ctx.fillStyle = '#22d3ee';
+            ctx.beginPath();
+            ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+            ctx.arc(waveStartX, drawY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillText(`Epicykle (N = ${N})`, 16, 18);
+            ctx.fillText('Rekonstrukcja sygnału f(t)', waveStartX, isNarrow ? height * 0.52 : 18);
+        }
+
+        document.querySelectorAll('.fourier-wave-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                fourierState.waveType = btn.getAttribute('data-wave');
+                fourierState.trace = [];
+                document.querySelectorAll('.fourier-wave-btn').forEach(b => {
+                    b.className = 'fourier-wave-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-all';
+                });
+                btn.className = 'fourier-wave-btn py-2.5 px-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all';
+                updateFourierLabels();
+            });
+        });
+
+        elFourierN.addEventListener('input', updateFourierLabels);
+        elFourierSpeed.addEventListener('input', updateFourierLabels);
+
+        document.getElementById('fourier-toggle').addEventListener('click', () => {
+            fourierState.running = !fourierState.running;
+        });
+
+        document.getElementById('fourier-clear').addEventListener('click', () => {
+            fourierState.trace = [];
+        });
+
+        updateFourierLabels();
+
+        // =========================================================================
+        // 6. INTERAKTYWNY QUIZ SPRAWDZAJĄCY WIEDZĘ (4 PYTANIA)
+        // =========================================================================
+        (function initQuiz() {
+            const questions = [
+                {
+                    q: '1. W którym punkcie ruchu nietłumionego oscylatora harmonicznego prędkość ciężarka oraz jego energia kinetyczna osiągają wartość maksymalną?',
+                    options: [
+                        'W punktach maksymalnego wychylenia (x = ±A)',
+                        'W położeniu równowagi (x = 0)',
+                        'Dokładnie w połowie drogi między x = 0 a x = A'
+                    ],
+                    correct: 1,
+                    explanation: 'W położeniu równowagi (x = 0) cała energia potencjalna sprężystości zamienia się w energię kinetyczną, a siła wypadkowa wynosi zero.'
+                },
+                {
+                    q: '2. Dwa źródła dźwięku emitują fale o częstotliwościach f₁ = 440 Hz oraz f₂ = 443 Hz. Ile wynosi częstotliwość słyszanych dudnień?',
+                    options: [
+                        '441.5 Hz',
+                        '883 Hz',
+                        '3 Hz'
+                    ],
+                    correct: 2,
+                    explanation: 'Częstotliwość dudnień jest równa modułowi różnicy częstotliwości obu fal: f_dud = |440 Hz − 443 Hz| = 3 Hz (trzy wzmocnienia na sekundę).'
+                },
+                {
+                    q: '3. Jakie przesunięcie fazowe Δφ pomiędzy dwiema identycznymi falami o tej samej amplitudzie i częstotliwości prowadzi do ich całkowitego wygaszenia?',
+                    options: [
+                        'Δφ = 0° (fale zgodne w fazie)',
+                        'Δφ = 90° (π/2 rad)',
+                        'Δφ = 180° (π rad — przeciwfaza)'
+                    ],
+                    correct: 2,
+                    explanation: 'Gdy fale są przesunięte w fazie o 180° (π radianów), grzbiet jednej fali nakłada się dokładnie na dolinę drugiej, dając sumę równą zero.'
+                },
+                {
+                    q: '4. Które harmoniczne występują w rozwinięciu w szereg Fouriera symetrycznej fali prostokątnej?',
+                    options: [
+                        'Wyłącznie nieparzyste harmoniczne (1, 3, 5, 7, ...)',
+                        'Wyłącznie parzyste harmoniczne (2, 4, 6, 8, ...)',
+                        'Tylko pierwsza i druga harmoniczna'
+                    ],
+                    correct: 0,
+                    explanation: 'Ze względu na symetrię fali prostokątnej wszystkie współczynniki przy parzystych wielokrotnościach ω₀ zerują się — pozostają tylko harmoniczne nieparzyste malejące jak 1/n.'
+                }
+            ];
+
+            const container = document.getElementById('quiz-container');
+            const scoreEl = document.getElementById('quiz-score');
+            const resetBtn = document.getElementById('quiz-reset');
+            let userAnswers = new Array(questions.length).fill(null);
+
+            function renderQuiz() {
+                container.innerHTML = '';
+                const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === questions[idx].correct ? 1 : 0), 0);
+                scoreEl.textContent = score;
+
+                questions.forEach((item, qIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl bg-slate-50 border border-slate-200/90 p-5 flex flex-col justify-between space-y-4';
+
+                    const title = document.createElement('h3');
+                    title.className = 'font-bold text-slate-900 text-sm sm:text-base leading-snug';
+                    title.textContent = item.q;
+                    card.appendChild(title);
+
+                    const optsBox = document.createElement('div');
+                    optsBox.className = 'space-y-2';
+
+                    const chosen = userAnswers[qIdx];
+                    const isAnswered = chosen !== null;
+
+                    item.options.forEach((optText, oIdx) => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.disabled = isAnswered;
+
+                        let styleClass = 'w-full text-left px-4 py-3 rounded-xl text-xs sm:text-sm font-medium border transition-all ';
+                        if (!isAnswered) {
+                            styleClass += 'bg-white border-slate-200 text-slate-700 hover:border-cyan-500 hover:bg-cyan-50/40 cursor-pointer';
+                        } else if (oIdx === item.correct) {
+                            styleClass += 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                        } else if (oIdx === chosen) {
+                            styleClass += 'bg-rose-50 border-rose-500 text-rose-900';
+                        } else {
+                            styleClass += 'bg-white/60 border-slate-200 text-slate-400';
+                        }
+
+                        btn.className = styleClass;
+                        btn.textContent = optText;
+                        btn.addEventListener('click', () => {
+                            userAnswers[qIdx] = oIdx;
+                            renderQuiz();
+                        });
+                        optsBox.appendChild(btn);
+                    });
+
+                    card.appendChild(optsBox);
+
+                    if (isAnswered) {
+                        const feedback = document.createElement('div');
+                        const ok = chosen === item.correct;
+                        feedback.className = `p-3 rounded-xl text-xs leading-relaxed ${ok ? 'bg-emerald-100/70 text-emerald-900 border border-emerald-200' : 'bg-rose-100/70 text-rose-900 border border-rose-200'}`;
+                        feedback.innerHTML = `<strong>${ok ? 'Poprawna odpowiedź!' : 'Niepoprawna odpowiedź.'}</strong> ${item.explanation}`;
+                        card.appendChild(feedback);
+                    }
+
+                    container.appendChild(card);
+                });
+            }
+
+            resetBtn.addEventListener('click', () => {
+                userAnswers = new Array(questions.length).fill(null);
+                renderQuiz();
+            });
+
+            renderQuiz();
+        })();
+
+        // =========================================================================
+        // 7. GŁÓWNA PĘTLA ANIMACJI (REQUESTANIMATIONFRAME)
+        // =========================================================================
+        let lastFrameTime = null;
+
+        function mainLoop(timestamp) {
+            if (lastFrameTime === null) lastFrameTime = timestamp;
+            const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+            lastFrameTime = timestamp;
+
+            try {
+                renderHeroBanner(dt);
+                stepOscillator(dt);
+                renderOscillator();
+                renderBeats(dt);
+                renderFourier(dt);
+            } catch (err) {
+                console.error('Błąd pętli symulacji:', err);
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('load', () => {
+            requestAnimationFrame(mainLoop);
+        });
+    </script>
+</body>
+</html>
